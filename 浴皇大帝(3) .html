@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>浴皇大帝 - 洗浴中心评测系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+        
+        * {
+            font-family: 'Noto Sans SC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overscroll-behavior-y: none;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .score-gradient-a-plus { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); }
+        .score-gradient-a { background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%); }
+        .score-gradient-a-minus { background: linear-gradient(135deg, #FF8C00 0%, #FF7F50 100%); }
+        .score-gradient-b-plus { background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%); }
+        .score-gradient-b { background: linear-gradient(135deg, #4682B4 0%, #5F9EA0 100%); }
+        .score-gradient-b-minus { background: linear-gradient(135deg, #5F9EA0 0%, #6495ED 100%); }
+        .score-gradient-c-plus { background: linear-gradient(135deg, #98FB98 0%, #90EE90 100%); }
+        .score-gradient-c { background: linear-gradient(135deg, #90EE90 0%, #3CB371 100%); }
+        .score-gradient-c-minus { background: linear-gradient(135deg, #3CB371 0%, #2E8B57 100%); }
+        .score-gradient-d { background: linear-gradient(135deg, #D3D3D3 0%, #A9A9A9 100%); }
+        
+        .checkbox-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .checkbox-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .checkbox-card.active .icon-box {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .step-line {
+            transition: all 0.5s ease;
+        }
+        
+        .step-line.completed {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .result-card {
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.6s forwards;
+        }
+        
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tag-select {
+            transition: all 0.2s;
+        }
+        
+        .tag-select.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .rating-bar {
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="pb-20">
+    <!-- 顶部标题 -->
+    <header class="text-white pt-12 pb-6 px-6 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <div class="relative z-10">
+            <h1 class="text-3xl font-black mb-2 tracking-wider">浴皇大帝</h1>
+            <p class="text-white text-opacity-80 text-sm">励志泡遍所有店 · 专业洗浴评测系统</p>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <main class="max-w-md mx-auto px-4 space-y-4">
+        
+        <!-- 标签页导航 -->
+        <div class="glass-panel rounded-2xl p-1 mb-6">
+            <div class="flex">
+                <button onclick="app.switchTab('ranking')" class="flex-1 py-3 rounded-xl text-center font-bold transition-all" id="rankingTab">
+                    <i class="fas fa-trophy mr-1"></i>评测排名
+                </button>
+                <button onclick="app.switchTab('review')" class="flex-1 py-3 rounded-xl text-center font-bold transition-all" id="reviewTab">
+                    <i class="fas fa-store mr-1"></i>评测店铺
+                </button>
+            </div>
+        </div>
+        
+        <!-- 评测排名部分 -->
+        <div id="rankingSection" class="space-y-4">
+            <div class="glass-panel rounded-3xl p-6 shadow-2xl">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-trophy text-yellow-500 mr-2"></i>评测排名
+                </h2>
+                <div class="space-y-3" id="rankingList">
+                    <!-- 动态生成排名列表 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 评测店铺部分 -->
+        <div id="reviewSection" class="space-y-4 hidden">
+            <!-- 进度指示器 -->
+            <div class="glass-panel rounded-2xl p-4 mb-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-600">评测进度</span>
+                    <span class="text-xs font-bold text-purple-600" id="progressText">0%</span>
+                </div>
+                <div class="flex items-center justify-between relative">
+                    <div class="absolute left-0 right-0 top-1/2 h-1 bg-gray-200 -z-10 rounded-full"></div>
+                    <div class="absolute left-0 top-1/2 h-1 bg-gradient-to-r from-purple-500 to-pink-500 -z-10 rounded-full transition-all duration-500" id="progressLine" style="width: 0%"></div>
+                    
+                    <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500 active" data-step="1">1</div>
+                    <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500" data-step="2">2</div>
+                    <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500" data-step="3">3</div>
+                    <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500" data-step="4">4</div>
+                </div>
+            </div>
+
+        <!-- 步骤 1: 基本信息 -->
+            <div class="step-content glass-panel rounded-3xl p-6 shadow-2xl" id="step1">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white flex items-center justify-center text-sm mr-3">1</span>
+                基本信息
+            </h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">评测人</label>
+                    <select id="reviewerName" 
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all bg-gray-50 appearance-none bg-white pr-8">
+                        <option value="">请选择评测人</option>
+                        <option value="何紫阳">何紫阳</option>
+                        <option value="陈任劼">陈任劼</option>
+                        <option value="付高峰">付高峰</option>
+                        <option value="李涛">李涛</option>
+                        <option value="刘政远">刘政远</option>
+                        <option value="赵晨翔">赵晨翔</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">店铺名称</label>
+                    <input type="text" id="shopName" placeholder="请输入洗浴中心名称" 
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all bg-gray-50">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">店铺地址</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <select id="city" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all bg-white appearance-none pr-8">
+                                <option value="">请选择城市</option>
+                                <option value="沈阳">沈阳</option>
+                                <option value="长春">长春</option>
+                                <option value="哈尔滨">哈尔滨</option>
+                                <option value="郑州">郑州</option>
+                                <option value="北京">北京</option>
+                                <option value="上海">上海</option>
+                                <option value="广州">广州</option>
+                                <option value="深圳">深圳</option>
+                                <option value="杭州">杭州</option>
+                                <option value="南京">南京</option>
+                                <option value="武汉">武汉</option>
+                                <option value="成都">成都</option>
+                                <option value="重庆">重庆</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="district" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all bg-white appearance-none pr-8">
+                                <option value="">请选择区县</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">洗浴价格区间</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="price" value="40" class="hidden peer" onchange="app.updateProgress()">
+                            <div class="tag-select p-3 rounded-xl border-2 border-gray-200 text-center text-sm transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-pink-600 peer-checked:text-white peer-checked:border-0 peer-checked:bg-clip-padding">
+                                <div class="font-bold">40以下</div>
+                                <div class="text-xs opacity-70">经济实惠</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="price" value="50" class="hidden peer" onchange="app.updateProgress()">
+                            <div class="tag-select p-3 rounded-xl border-2 border-gray-200 text-center text-sm transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-pink-600 peer-checked:text-white peer-checked:border-0 peer-checked:bg-clip-padding">
+                                <div class="font-bold">40-100</div>
+                                <div class="text-xs opacity-70">大众消费</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="price" value="85" class="hidden peer" onchange="app.updateProgress()">
+                            <div class="tag-select p-3 rounded-xl border-2 border-gray-200 text-center text-sm transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-pink-600 peer-checked:text-white peer-checked:border-0 peer-checked:bg-clip-padding">
+                                <div class="font-bold">100-300</div>
+                                <div class="text-xs opacity-70">中高端</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="price" value="120" class="hidden peer" onchange="app.updateProgress()">
+                            <div class="tag-select p-3 rounded-xl border-2 border-gray-200 text-center text-sm transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-pink-600 peer-checked:text-white peer-checked:border-0 peer-checked:bg-clip-padding">
+                                <div class="font-bold">300以上</div>
+                                <div class="text-xs opacity-70">豪华享受</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="app.nextStep(2)" id="step1NextBtn" class="w-full mt-6 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg active:scale-95 transition-transform">
+                下一步 <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- 步骤 2: 环境与问题 -->
+        <div class="step-content glass-panel rounded-3xl p-6 shadow-2xl hidden" id="step2">
+            <h2 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white flex items-center justify-center text-sm mr-3">2</span>
+                环境评测
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">选择发现的问题（可多选）</p>
+            
+            <div class="space-y-3" id="envIssues">
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'locker_smell')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">储物柜有异味</div>
+                            <div class="text-xs opacity-60">通风不良或清洁问题</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'locker_small')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">储物柜太小</div>
+                            <div class="text-xs opacity-60">空间不足，衣物难存放</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'sales_pushy')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">推销频繁</div>
+                            <div class="text-xs opacity-60">服务人员过度推销项目</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'water_temp')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">水温过高/过低</div>
+                            <div class="text-xs opacity-60">温控不稳定</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'water_smell')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">水中含有异味</div>
+                            <div class="text-xs opacity-60">水质问题需关注</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'rest_area_hot')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-couch"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">休息区温度较高</div>
+                            <div class="text-xs opacity-60">空调不足或通风差</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'crowded')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">店内顾客较多</div>
+                            <div class="text-xs opacity-60">拥挤，体验下降</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'old_equipment')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">设备陈旧</div>
+                            <div class="text-xs opacity-60">设施老化需更新</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'clothes_uncomfortable')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-tshirt"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">衣服不透气</div>
+                            <div class="text-xs opacity-60">浴服材质差</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="checkbox-card p-4 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleIssue(this, 'bad_service')">
+                    <div class="flex items-center">
+                        <div class="icon-box w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 mr-3 transition-all">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm">服务态度差</div>
+                            <div class="text-xs opacity-60">服务人员态度不好</div>
+                        </div>
+                        <i class="fas fa-check-circle text-xl opacity-0 transition-all check-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 mt-6">
+                <button onclick="app.prevStep(1)" class="flex-1 py-4 border-2 border-gray-200 text-gray-600 font-bold rounded-xl active:scale-95 transition-transform">
+                    返回
+                </button>
+                <button onclick="app.nextStep(3)" class="flex-1 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg active:scale-95 transition-transform">
+                    下一步 <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 步骤 3: 福利与设施 -->
+        <div class="step-content glass-panel rounded-3xl p-6 shadow-2xl hidden" id="step3">
+            <h2 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white flex items-center justify-center text-sm mr-3">3</span>
+                福利与设施
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">选择提供的免费福利（可多选，加分项）</p>
+            
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center">
+                    <i class="fas fa-gift text-pink-500 mr-2"></i>免费福利
+                </h3>
+                <div class="grid grid-cols-2 gap-3" id="welfareItems">
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'fruit')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-500">
+                                <i class="fas fa-apple-alt text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">水果</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'tea_egg')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-yellow-100 flex items-center justify-center text-yellow-600">
+                                <i class="fas fa-egg text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">茶叶蛋</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'drinks')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-500">
+                                <i class="fas fa-glass-whiskey text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">水和饮料</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'billiards')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600">
+                                <i class="fas fa-circle text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">台球桌</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'pingpong')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                                <i class="fas fa-table-tennis text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">乒乓球桌</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'ice_cream')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-500">
+                                <i class="fas fa-ice-cream text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">老冰棍</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'buffet')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-500">
+                                <i class="fas fa-utensils text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">自助早/中/晚餐</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleWelfare(this, 'overnight')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-500">
+                                <i class="fas fa-moon text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">免费过夜</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center">
+                    <i class="fas fa-building text-purple-500 mr-2"></i>娱乐设施
+                </h3>
+                <div class="grid grid-cols-2 gap-3" id="facilityItems">
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'cinema')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
+                                <i class="fas fa-film text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">影院设备</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'library')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
+                                <i class="fas fa-book text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">图书借阅</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'game_console')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                                <i class="fas fa-gamepad text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">游戏机</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'water_park')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
+                                <i class="fas fa-water text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">水上乐园</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'internet_cafe')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600">
+                                <i class="fas fa-desktop text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">网吧</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'rest_hall')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center text-teal-600">
+                                <i class="fas fa-couch text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">休息大厅</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'chess_room')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
+                                <i class="fas fa-chess text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">棋牌室</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-card p-3 rounded-xl border-2 border-gray-100 cursor-pointer bg-white" onclick="app.toggleFacility(this, 'claw_machine')">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
+                                <i class="fas fa-grip-lines text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium">娃娃机</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 mt-6">
+                <button onclick="app.prevStep(2)" class="flex-1 py-4 border-2 border-gray-200 text-gray-600 font-bold rounded-xl active:scale-95 transition-transform">
+                    返回
+                </button>
+                <button onclick="app.calculateAndShowResult()" class="flex-1 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg active:scale-95 transition-transform pulse-glow">
+                    <i class="fas fa-calculator mr-2"></i>计算评分
+                </button>
+            </div>
+        </div>
+
+        <!-- 结果展示 -->
+        <div class="step-content hidden" id="resultStep">
+            <div class="result-card glass-panel rounded-3xl p-6 shadow-2xl mb-4">
+                <div class="text-center mb-6">
+                    <div class="text-sm text-gray-500 mb-2">综合评测结果</div>
+                    <div id="finalGrade" class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 mb-2">
+                        A+
+                    </div>
+                    <div id="gradeTitle" class="text-lg font-bold text-gray-800">至尊洗浴体验</div>
+                </div>
+
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">环境评分</span>
+                            <span class="font-bold text-purple-600" id="envScore">85分</span>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="envBar" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full rating-bar" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">福利丰富度</span>
+                            <span class="font-bold text-orange-600" id="welfareScore">90分</span>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="welfareBar" class="h-full bg-gradient-to-r from-orange-400 to-red-500 rounded-full rating-bar" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">设施完善度</span>
+                            <span class="font-bold text-blue-600" id="facilityScore">75分</span>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="facilityBar" class="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full rating-bar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">性价比</span>
+                            <span class="font-bold text-green-600" id="valueScore">80分</span>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="valueBar" class="h-full bg-gradient-to-r from-green-400 to-teal-500 rounded-full rating-bar" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-2xl p-4 mb-6">
+                    <h4 class="font-bold text-gray-800 mb-3 text-sm">评测详情</h4>
+                    <div class="space-y-2 text-sm" id="reviewDetails">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-4 mb-6">
+                    <h4 class="font-bold text-gray-800 mb-2 text-sm flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>评语
+                    </h4>
+                    <p class="text-sm text-gray-700 leading-relaxed" id="finalComment">
+                        这家洗浴中心各方面表现优异，福利丰富，设施完善，强烈推荐！
+                    </p>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="app.saveReview()" class="w-full max-w-xs py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg active:scale-95 transition-transform">
+                        <i class="fas fa-save mr-2"></i>保存记录
+                    </button>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="glass-panel rounded-3xl p-6 shadow-2xl">
+                <h3 class="font-bold text-gray-800 mb-4 flex items-center justify-between">
+                    <span>评测历史</span>
+                    <span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full" id="historyCount">0条</span>
+                </h3>
+                <div class="space-y-3" id="historyList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        class BathReviewApp {
+            constructor() {
+                this.currentStep = 1;
+                this.data = {
+                    basic: {},
+                    issues: [],
+                    welfare: [],
+                    facilities: [],
+                    otherIssues: [],
+                    otherWelfare: [],
+                    otherFacilities: []
+                };
+                this.history = [];
+                this.apiBaseUrl = 'http://localhost:3000/api';
+                
+                // 初始化页面
+                this.initTabs();
+                this.loadReviewsFromServer();
+                this.updateProgress();
+                
+                // 初始化城市区县联动
+                this.initCityDistrict();
+                
+                // 监听价格选择和输入变化，控制下一步按钮状态
+                this.initFormValidation();
+            }
+            
+            // 从服务器加载评测记录
+            async loadReviewsFromServer() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/reviews`);
+                    const result = await response.json();
+                    if (result.success) {
+                        this.history = result.data.map(review => ({
+                            id: review.id,
+                            reviewer: review.reviewer,
+                            shop: review.shop,
+                            city: review.city,
+                            district: review.district,
+                            price: review.price,
+                            envScore: review.env_score,
+                            welfareScore: review.welfare_score,
+                            facilityScore: review.facility_score,
+                            valueScore: review.value_score,
+                            finalScore: review.final_score,
+                            grade: review.grade,
+                            issues: review.issues,
+                            welfare: review.welfare,
+                            facilities: review.facilities,
+                            otherIssues: review.other_issues,
+                            otherWelfare: review.other_welfare,
+                            otherFacilities: review.other_facilities,
+                            date: review.created_at
+                        }));
+                        this.renderRanking();
+                        this.updateHistoryCount();
+                        this.renderHistory();
+                    }
+                } catch (error) {
+                    console.error('加载数据失败:', error);
+                    this.showNotification('无法连接到服务器，请检查后端是否启动');
+                }
+            }
+            
+            // 保存评测到服务器
+            async saveReviewToServer(reviewData) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/reviews`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(reviewData)
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        await this.loadReviewsFromServer();
+                        return true;
+                    }
+                    return false;
+                } catch (error) {
+                    console.error('保存失败:', error);
+                    this.showNotification('保存失败，请检查网络连接');
+                    return false;
+                }
+            }
+            
+            // 删除评测记录
+            async deleteReviewFromServer(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/reviews/${id}`, {
+                        method: 'DELETE'
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        await this.loadReviewsFromServer();
+                        return true;
+                    }
+                    return false;
+                } catch (error) {
+                    console.error('删除失败:', error);
+                    return false;
+                }
+            }
+            
+            // 初始化标签页
+            initTabs() {
+                // 设置默认选中的标签页
+                this.switchTab('ranking');
+            }
+            
+            // 切换标签页
+            switchTab(tab) {
+                const rankingSection = document.getElementById('rankingSection');
+                const reviewSection = document.getElementById('reviewSection');
+                const rankingTab = document.getElementById('rankingTab');
+                const reviewTab = document.getElementById('reviewTab');
+                
+                if (tab === 'ranking') {
+                    rankingSection.classList.remove('hidden');
+                    reviewSection.classList.add('hidden');
+                    rankingTab.classList.add('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'text-white');
+                    rankingTab.classList.remove('text-gray-600');
+                    reviewTab.classList.remove('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'text-white');
+                    reviewTab.classList.add('text-gray-600');
+                    // 重新渲染排名
+                    this.renderRanking();
+                } else {
+                    rankingSection.classList.add('hidden');
+                    reviewSection.classList.remove('hidden');
+                    reviewTab.classList.add('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'text-white');
+                    reviewTab.classList.remove('text-gray-600');
+                    rankingTab.classList.remove('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'text-white');
+                    rankingTab.classList.add('text-gray-600');
+                }
+            }
+            
+            // 渲染评测排名
+            renderRanking() {
+                const rankingList = document.getElementById('rankingList');
+                // 按综合评分排序
+                const sortedHistory = [...this.history].sort((a, b) => b.finalScore - a.finalScore);
+                
+                if (sortedHistory.length === 0) {
+                    rankingList.innerHTML = '<div class="text-center text-gray-500 py-8">暂无评测记录</div>';
+                    return;
+                }
+                
+                rankingList.innerHTML = '';
+                
+                sortedHistory.forEach((review, index) => {
+                    const rankItem = document.createElement('div');
+                    rankItem.className = 'flex items-center p-3 rounded-xl border border-gray-100 bg-white hover:shadow-sm transition-all';
+                    
+                    // 排名图标
+                    let rankIcon = '';
+                    if (index === 0) {
+                        rankIcon = '<div class="w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center text-white font-bold mr-3">1</div>';
+                    } else if (index === 1) {
+                        rankIcon = '<div class="w-8 h-8 rounded-full bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center text-white font-bold mr-3">2</div>';
+                    } else if (index === 2) {
+                        rankIcon = '<div class="w-8 h-8 rounded-full bg-gradient-to-r from-orange-700 to-orange-800 flex items-center justify-center text-white font-bold mr-3">3</div>';
+                    } else {
+                        rankIcon = `<div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold mr-3">${index + 1}</div>`;
+                    }
+                    
+                    // 等级样式
+                    let gradeClass = '';
+                    switch (review.grade) {
+                        case 'A+':
+                            gradeClass = 'score-gradient-a-plus';
+                            break;
+                        case 'A':
+                            gradeClass = 'score-gradient-a';
+                            break;
+                        case 'A-':
+                            gradeClass = 'score-gradient-a-minus';
+                            break;
+                        case 'B+':
+                            gradeClass = 'score-gradient-b-plus';
+                            break;
+                        case 'B':
+                            gradeClass = 'score-gradient-b';
+                            break;
+                        case 'B-':
+                            gradeClass = 'score-gradient-b-minus';
+                            break;
+                        default:
+                            gradeClass = 'score-gradient-b';
+                    }
+                    
+                    rankItem.innerHTML = `
+                        ${rankIcon}
+                        <div class="flex-1">
+                            <div class="font-bold text-sm">${review.shop}</div>
+                            <div class="text-xs text-gray-500">${review.reviewer} · ${review.date}</div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="${gradeClass} text-white text-xs font-bold px-2 py-1 rounded">${review.grade}</div>
+                            <div class="text-sm font-bold">${review.finalScore}分</div>
+                        </div>
+                    `;
+                    
+                    rankingList.appendChild(rankItem);
+                });
+            }
+            
+            // 初始化城市区县联动
+            initCityDistrict() {
+                const citySelect = document.getElementById('city');
+                const districtSelect = document.getElementById('district');
+                
+                // 城市对应的区县数据
+                const districts = {
+                    '沈阳': ['和平区', '沈河区', '大东区', '皇姑区', '铁西区', '苏家屯区', '浑南区', '沈北新区', '于洪区', '辽中区', '新民市', '康平县', '法库县'],
+                    '长春': ['南关区', '宽城区', '朝阳区', '二道区', '绿园区', '双阳区', '九台区', '榆树市', '德惠市', '农安县'],
+                    '哈尔滨': ['道里区', '南岗区', '道外区', '平房区', '松北区', '香坊区', '呼兰区', '阿城区', '双城区', '尚志市', '五常市', '依兰县', '方正县', '宾县', '巴彦县', '木兰县', '通河县', '延寿县'],
+                    '郑州': ['中原区', '二七区', '管城回族区', '金水区', '上街区', '惠济区', '中牟县', '巩义市', '荥阳市', '新密市', '新郑市', '登封市'],
+                    '北京': ['东城区', '西城区', '朝阳区', '丰台区', '石景山区', '海淀区', '门头沟区', '房山区', '通州区', '顺义区', '昌平区', '大兴区', '怀柔区', '平谷区', '密云区', '延庆区'],
+                    '上海': ['黄浦区', '徐汇区', '长宁区', '静安区', '普陀区', '虹口区', '杨浦区', '浦东新区', '闵行区', '宝山区', '嘉定区', '金山区', '松江区', '青浦区', '奉贤区', '崇明区'],
+                    '广州': ['越秀区', '海珠区', '荔湾区', '天河区', '白云区', '黄埔区', '番禺区', '花都区', '南沙区', '从化区', '增城区'],
+                    '深圳': ['罗湖区', '福田区', '南山区', '宝安区', '龙岗区', '盐田区', '龙华区', '坪山区', '光明区', '大鹏新区'],
+                    '杭州': ['上城区', '下城区', '江干区', '拱墅区', '西湖区', '滨江区', '萧山区', '余杭区', '富阳区', '临安区', '桐庐县', '淳安县', '建德市'],
+                    '南京': ['玄武区', '秦淮区', '建邺区', '鼓楼区', '浦口区', '栖霞区', '雨花台区', '江宁区', '六合区', '溧水区', '高淳区'],
+                    '武汉': ['江岸区', '江汉区', '硚口区', '汉阳区', '武昌区', '青山区', '洪山区', '东西湖区', '汉南区', '蔡甸区', '江夏区', '黄陂区', '新洲区'],
+                    '成都': ['锦江区', '青羊区', '金牛区', '武侯区', '成华区', '龙泉驿区', '青白江区', '新都区', '温江区', '双流区', '郫都区', '新津区', '都江堰市', '彭州市', '邛崃市', '崇州市', '简阳市', '金堂县', '大邑县', '蒲江县'],
+                    '重庆': ['万州区', '涪陵区', '渝中区', '大渡口区', '江北区', '沙坪坝区', '九龙坡区', '南岸区', '北碚区', '綦江区', '大足区', '渝北区', '巴南区', '黔江区', '长寿区', '江津区', '合川区', '永川区', '南川区', '璧山区', '铜梁区', '潼南区', '荣昌区', '开州区', '梁平区', '武隆区', '城口县', '丰都县', '垫江县', '忠县', '云阳县', '奉节县', '巫山县', '巫溪县', '石柱土家族自治县', '秀山土家族苗族自治县', '酉阳土家族苗族自治县', '彭水苗族土家族自治县']
+                };
+                
+                // 监听城市选择变化
+                citySelect.addEventListener('change', () => {
+                    const selectedCity = citySelect.value;
+                    districtSelect.innerHTML = '<option value="">请选择区县</option>';
+                    
+                    if (selectedCity && districts[selectedCity]) {
+                        districts[selectedCity].forEach(district => {
+                            const option = document.createElement('option');
+                            option.value = district;
+                            option.textContent = district;
+                            districtSelect.appendChild(option);
+                        });
+                    }
+                    
+                    // 更新表单验证和进度
+                    this.initFormValidation();
+                });
+                
+                // 监听区县选择变化
+                districtSelect.addEventListener('change', () => {
+                    this.initFormValidation();
+                });
+            }
+            
+            // 初始化表单验证
+            initFormValidation() {
+                const priceRadios = document.querySelectorAll('input[name="price"]');
+                const reviewerSelect = document.getElementById('reviewerName');
+                const shopInput = document.getElementById('shopName');
+                const citySelect = document.getElementById('city');
+                const districtSelect = document.getElementById('district');
+                const nextBtn = document.getElementById('step1NextBtn');
+                
+                // 检查表单是否可提交
+                const checkFormValid = () => {
+                    const priceSelected = document.querySelector('input[name="price"]:checked');
+                    const reviewerSelected = reviewerSelect.value.trim() !== '';
+                    const shopFilled = shopInput.value.trim() !== '';
+                    const citySelected = citySelect.value.trim() !== '';
+                    const districtSelected = districtSelect.value.trim() !== '';
+                    
+                    // 启用/禁用下一步按钮
+                    if (priceSelected && reviewerSelected && shopFilled && citySelected && districtSelected) {
+                        nextBtn.disabled = false;
+                        nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        nextBtn.classList.add('hover:opacity-90');
+                    } else {
+                        nextBtn.disabled = true;
+                        nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                        nextBtn.classList.remove('hover:opacity-90');
+                    }
+                    
+                    // 更新进度条
+                    this.updateProgress();
+                };
+                
+                // 绑定事件监听
+                priceRadios.forEach(radio => {
+                    radio.addEventListener('change', checkFormValid);
+                });
+                reviewerSelect.addEventListener('change', checkFormValid);
+                shopInput.addEventListener('input', checkFormValid);
+                citySelect.addEventListener('change', checkFormValid);
+                districtSelect.addEventListener('change', checkFormValid);
+                
+                // 初始检查
+                checkFormValid();
+            }
+            
+            // 更新进度条
+            updateProgress() {
+                let progress = 0;
+                
+                // 根据当前步骤和已填内容计算进度
+                switch(this.currentStep) {
+                    case 1:
+                        // 第一阶段进度保持为0%
+                        progress = 0;
+                        break;
+                    case 2:
+                        progress = 33 + (this.data.issues.length / Object.keys(this.issueScores).length) * 34;
+                        break;
+                    case 3:
+                        const totalWelfare = Object.keys(this.welfareScores).length;
+                        const totalFacility = Object.keys(this.facilityScores).length;
+                        const welfareProgress = (this.data.welfare.length / totalWelfare) * 17;
+                        const facilityProgress = (this.data.facilities.length / totalFacility) * 17;
+                        progress = 66 + welfareProgress + facilityProgress;
+                        break;
+                    case 4:
+                        progress = 100;
+                        break;
+                }
+                
+                // 更新UI
+                progress = Math.min(100, Math.max(0, progress));
+                document.getElementById('progressText').textContent = Math.round(progress) + '%';
+                document.getElementById('progressLine').style.width = progress + '%';
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-indicator').forEach(indicator => {
+                    const step = parseInt(indicator.dataset.step);
+                    if (step < this.currentStep) {
+                        indicator.classList.add('completed');
+                        indicator.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                        indicator.style.color = 'white';
+                    } else if (step === this.currentStep) {
+                        indicator.classList.add('active');
+                        indicator.classList.remove('completed');
+                    } else {
+                        indicator.classList.remove('active', 'completed');
+                        indicator.style.background = '';
+                        indicator.style.color = '';
+                    }
+                });
+            }
+            
+            // 切换到下一步
+            nextStep(step) {
+                // 验证当前步骤必填项
+                if (step === 2 && this.currentStep === 1) {
+                    const priceSelected = document.querySelector('input[name="price"]:checked');
+                    const reviewerName = document.getElementById('reviewerName').value.trim();
+                    const shopName = document.getElementById('shopName').value.trim();
+                    const city = document.getElementById('city').value.trim();
+                    const district = document.getElementById('district').value.trim();
+                    
+                    if (!reviewerName || !shopName || !city || !district || !priceSelected) {
+                        alert('请选择评测人、填写店铺名称、选择城市和区县并选择价格区间！');
+                        return;
+                    }
+                    
+                    // 保存基本信息
+                    this.data.basic = {
+                        reviewerName,
+                        shopName,
+                        city,
+                        district,
+                        price: parseInt(priceSelected.value)
+                    };
+                }
+                
+                // 隐藏当前步骤，显示下一步
+                document.getElementById('step' + this.currentStep).classList.add('hidden');
+                this.currentStep = step;
+                document.getElementById('step' + this.currentStep).classList.remove('hidden');
+                
+                // 更新进度
+                this.updateProgress();
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 返回上一步
+            prevStep(step) {
+                document.getElementById('step' + this.currentStep).classList.add('hidden');
+                this.currentStep = step;
+                document.getElementById('step' + this.currentStep).classList.remove('hidden');
+                
+                this.updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 切换环境问题选择
+            toggleIssue(element, issueKey) {
+                element.classList.toggle('active');
+                const checkIcon = element.querySelector('.check-icon');
+                
+                if (element.classList.contains('active')) {
+                    checkIcon.style.opacity = '1';
+                    if (!this.data.issues.includes(issueKey)) {
+                        this.data.issues.push(issueKey);
+                    }
+                } else {
+                    checkIcon.style.opacity = '0';
+                    this.data.issues = this.data.issues.filter(key => key !== issueKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 切换福利选择
+            toggleWelfare(element, welfareKey) {
+                element.classList.toggle('active');
+                
+                if (element.classList.contains('active')) {
+                    if (!this.data.welfare.includes(welfareKey)) {
+                        this.data.welfare.push(welfareKey);
+                    }
+                } else {
+                    this.data.welfare = this.data.welfare.filter(key => key !== welfareKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 切换设施选择
+            toggleFacility(element, facilityKey) {
+                element.classList.toggle('active');
+                
+                if (element.classList.contains('active')) {
+                    if (!this.data.facilities.includes(facilityKey)) {
+                        this.data.facilities.push(facilityKey);
+                    }
+                } else {
+                    this.data.facilities = this.data.facilities.filter(key => key !== facilityKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 切换其他问题
+            toggleOtherIssue(element) {
+                element.classList.toggle('active');
+                const checkIcon = element.querySelector('.check-icon');
+                const inputContainer = document.getElementById('otherIssueInputContainer');
+                
+                if (element.classList.contains('active')) {
+                    checkIcon.style.opacity = '1';
+                    inputContainer.classList.remove('hidden');
+                } else {
+                    checkIcon.style.opacity = '0';
+                    inputContainer.classList.add('hidden');
+                    this.data.otherIssues = [];
+                }
+                this.updateProgress();
+            }
+            
+            // 更新其他问题
+            updateOtherIssue() {
+                const input = document.getElementById('otherIssueInput');
+                const severity = document.getElementById('otherIssueSeverity');
+                const text = input.value.trim();
+                
+                if (text) {
+                    this.data.otherIssues = [{
+                        text: text,
+                        score: parseInt(severity.value)
+                    }];
+                } else {
+                    this.data.otherIssues = [];
+                }
+            }
+            
+            // 切换其他福利
+            toggleOtherWelfare(element) {
+                element.classList.toggle('active');
+                const inputContainer = document.getElementById('otherWelfareInputContainer');
+                
+                if (element.classList.contains('active')) {
+                    inputContainer.classList.remove('hidden');
+                } else {
+                    inputContainer.classList.add('hidden');
+                    this.data.otherWelfare = [];
+                }
+                this.updateProgress();
+            }
+            
+            // 更新其他福利
+            updateOtherWelfare() {
+                const input = document.getElementById('otherWelfareInput');
+                const value = document.getElementById('otherWelfareValue');
+                const text = input.value.trim();
+                
+                if (text) {
+                    this.data.otherWelfare = [{
+                        text: text,
+                        score: parseInt(value.value)
+                    }];
+                } else {
+                    this.data.otherWelfare = [];
+                }
+            }
+            
+            // 切换其他设施
+            toggleOtherFacility(element) {
+                element.classList.toggle('active');
+                const inputContainer = document.getElementById('otherFacilityInputContainer');
+                
+                if (element.classList.contains('active')) {
+                    inputContainer.classList.remove('hidden');
+                } else {
+                    inputContainer.classList.add('hidden');
+                    this.data.otherFacilities = [];
+                }
+                this.updateProgress();
+            }
+            
+            // 更新其他设施
+            updateOtherFacility() {
+                const input = document.getElementById('otherFacilityInput');
+                const value = document.getElementById('otherFacilityValue');
+                const text = input.value.trim();
+                
+                if (text) {
+                    this.data.otherFacilities = [{
+                        text: text,
+                        score: parseInt(value.value)
+                    }];
+                } else {
+                    this.data.otherFacilities = [];
+                }
+            }
+            
+            // 计算并显示结果
+            calculateAndShowResult() {
+                // 计算各项得分
+                const envScore = this.calculateEnvScore();
+                const welfareScore = this.calculateWelfareScore();
+                const facilityScore = this.calculateFacilityScore();
+                const valueScore = this.calculateValueScore();
+                
+                // 计算综合评分 - 性价比+环境评分占70%，其他占30%
+                let finalScore = Math.round((envScore * 0.4) + (valueScore * 0.3) + (welfareScore * 0.15) + (facilityScore * 0.15));
+                // 确保综合评分在0-100分范围内
+                finalScore = Math.max(0, Math.min(100, finalScore));
+                const grade = this.getGradeFromScore(finalScore);
+                
+                // 更新结果UI
+                document.getElementById('envScore').textContent = envScore + '分';
+                document.getElementById('envBar').style.width = envScore + '%';
+                
+                document.getElementById('welfareScore').textContent = welfareScore + '分';
+                document.getElementById('welfareBar').style.width = welfareScore + '%';
+                
+                document.getElementById('facilityScore').textContent = facilityScore + '分';
+                document.getElementById('facilityBar').style.width = facilityScore + '%';
+                
+                document.getElementById('valueScore').textContent = valueScore + '分';
+                document.getElementById('valueBar').style.width = valueScore + '%';
+                
+                document.getElementById('finalGrade').textContent = grade.grade;
+                document.getElementById('gradeTitle').textContent = grade.title;
+                document.getElementById('finalComment').textContent = grade.comment;
+                
+                // 生成评测详情
+                this.generateReviewDetails(envScore, welfareScore, facilityScore, valueScore);
+                
+                // 切换到结果步骤
+                document.getElementById('step3').classList.add('hidden');
+                document.getElementById('resultStep').classList.remove('hidden');
+                this.currentStep = 4;
+                this.updateProgress();
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 计算环境评分
+            calculateEnvScore() {
+                let baseScore = 100;
+                this.data.issues.forEach(issue => {
+                    baseScore += this.issueScores[issue] || 0;
+                });
+                // 加上自定义问题的分数
+                this.data.otherIssues.forEach(issue => {
+                    baseScore += issue.score || 0;
+                });
+                return Math.max(0, Math.min(100, Math.round(baseScore)));
+            }
+            
+            // 计算福利评分
+            calculateWelfareScore() {
+                let totalScore = 0;
+                this.data.welfare.forEach(welfare => {
+                    totalScore += this.welfareScores[welfare] || 0;
+                });
+                // 加上自定义福利的分数
+                this.data.otherWelfare.forEach(welfare => {
+                    totalScore += welfare.score || 0;
+                });
+                
+                // 计算满分时的总分数（基础福利 + 自定义福利的最大可能值）
+                let maxScore = 0;
+                for (const key in this.welfareScores) {
+                    maxScore += this.welfareScores[key];
+                }
+                // 假设自定义福利最大8分
+                maxScore += 8;
+                
+                // 按比例计算得分
+                const score = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 计算设施评分
+            calculateFacilityScore() {
+                let totalScore = 0;
+                this.data.facilities.forEach(facility => {
+                    totalScore += this.facilityScores[facility] || 0;
+                });
+                // 加上自定义设施的分数
+                this.data.otherFacilities.forEach(facility => {
+                    totalScore += facility.score || 0;
+                });
+                
+                // 计算满分时的总分数
+                let maxScore = 0;
+                for (const key in this.facilityScores) {
+                    maxScore += this.facilityScores[key];
+                }
+                // 假设自定义设施最大8分
+                maxScore += 8;
+                
+                // 按比例计算得分
+                const score = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 计算性价比
+            calculateValueScore() {
+                let price = this.data.basic.price || 50;
+                
+                // 基础分数：价格越低分数越高
+                let baseScore = Math.max(0, 100 - (price * 0.5));
+                
+                // 根据福利和设施数量加分（最多加20分）
+                const welfareBonus = Math.min(10, this.data.welfare.length * 2);
+                const facilityBonus = Math.min(10, this.data.facilities.length * 1.5);
+                
+                // 根据问题数量减分（最多减30分）
+                const issuePenalty = Math.min(30, this.data.issues.length * 3);
+                
+                let score = baseScore + welfareBonus + facilityBonus - issuePenalty;
+                
+                // 确保分数在0-100范围内
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 根据分数获取等级
+            getGradeFromScore(score) {
+                if (score >= 95) {
+                    return {
+                        grade: 'A+',
+                        title: '至尊洗浴体验',
+                        comment: '这家洗浴中心各方面表现优异，福利丰富，设施完善，强烈推荐！'
+                    };
+                } else if (score >= 90) {
+                    return {
+                        grade: 'A',
+                        title: '顶级洗浴体验',
+                        comment: '整体体验非常好，环境舒适，福利到位，值得一试！'
+                    };
+                } else if (score >= 85) {
+                    return {
+                        grade: 'A-',
+                        title: '优秀洗浴体验',
+                        comment: '体验感很好，虽然有小瑕疵，但整体超出预期。'
+                    };
+                } else if (score >= 80) {
+                    return {
+                        grade: 'B+',
+                        title: '良好洗浴体验',
+                        comment: '整体不错，环境和设施都比较完善，性价比尚可。'
+                    };
+                } else if (score >= 75) {
+                    return {
+                        grade: 'B',
+                        title: '中等洗浴体验',
+                        comment: '中规中矩的体验，没有特别出彩的地方，但也没有明显短板。'
+                    };
+                } else {
+                    return {
+                        grade: 'B-',
+                        title: '一般洗浴体验',
+                        comment: '体验一般，存在一些小问题，但基本满足洗浴需求。'
+                    };
+                }
+            }
+            
+            // 生成评测详情
+            generateReviewDetails(envScore, welfareScore, facilityScore, valueScore) {
+                const detailsContainer = document.getElementById('reviewDetails');
+                detailsContainer.innerHTML = '';
+                
+                // 基本信息
+                const basicInfo = document.createElement('div');
+                basicInfo.innerHTML = `<strong>评测信息：</strong> ${this.data.basic.reviewerName} 评测了 ${this.data.basic.shopName}（地址：${this.data.basic.city}${this.data.basic.district}，价格区间：${this.data.basic.price}元）`;
+                detailsContainer.appendChild(basicInfo);
+                
+                // 环境问题
+                let issuesText = this.getIssueText();
+                if (this.data.otherIssues.length > 0) {
+                    const otherIssuesText = this.data.otherIssues.map(i => i.text).join('、');
+                    issuesText = issuesText ? issuesText + '、' + otherIssuesText : otherIssuesText;
+                }
+                const issuesInfo = document.createElement('div');
+                issuesInfo.innerHTML = `<strong>发现问题：</strong> ${issuesText || '无'}（环境评分：${envScore}分）`;
+                detailsContainer.appendChild(issuesInfo);
+                
+                // 福利
+                let welfareText = this.getWelfareText();
+                if (this.data.otherWelfare.length > 0) {
+                    const otherWelfareText = this.data.otherWelfare.map(w => w.text).join('、');
+                    welfareText = welfareText ? welfareText + '、' + otherWelfareText : otherWelfareText;
+                }
+                const welfareInfo = document.createElement('div');
+                welfareInfo.innerHTML = `<strong>提供福利：</strong> ${welfareText || '无'}（福利评分：${welfareScore}分）`;
+                detailsContainer.appendChild(welfareInfo);
+                
+                // 设施
+                let facilityText = this.getFacilityText();
+                if (this.data.otherFacilities.length > 0) {
+                    const otherFacilityText = this.data.otherFacilities.map(f => f.text).join('、');
+                    facilityText = facilityText ? facilityText + '、' + otherFacilityText : otherFacilityText;
+                }
+                const facilityInfo = document.createElement('div');
+                facilityInfo.innerHTML = `<strong>娱乐设施：</strong> ${facilityText || '无'}（设施评分：${facilityScore}分）`;
+                detailsContainer.appendChild(facilityInfo);
+                
+                // 性价比
+                const valueInfo = document.createElement('div');
+                valueInfo.innerHTML = `<strong>性价比：</strong> ${valueScore}分`;
+                detailsContainer.appendChild(valueInfo);
+            }
+            
+            // 获取问题文本
+            getIssueText() {
+                const issueNames = {
+                    locker_smell: '储物柜有异味',
+                    locker_small: '储物柜太小',
+                    sales_pushy: '推销频繁',
+                    water_temp: '水温不稳定',
+                    water_smell: '水中有异味',
+                    rest_area_hot: '休息区温度高',
+                    crowded: '店内拥挤',
+                    old_equipment: '设备陈旧',
+                    clothes_uncomfortable: '浴服不透气',
+                    bad_service: '服务态度差'
+                };
+                
+                return this.data.issues.map(issue => issueNames[issue] || issue).join('、');
+            }
+            
+            // 获取福利文本
+            getWelfareText() {
+                const welfareNames = {
+                    fruit: '水果',
+                    tea_egg: '茶叶蛋',
+                    drinks: '水和饮料',
+                    billiards: '台球桌',
+                    pingpong: '乒乓球桌',
+                    ice_cream: '老冰棍',
+                    buffet: '自助餐',
+                    overnight: '免费过夜'
+                };
+                
+                return this.data.welfare.map(welfare => welfareNames[welfare] || welfare).join('、');
+            }
+            
+            // 获取设施文本
+            getFacilityText() {
+                const facilityNames = {
+                    cinema: '影院设备',
+                    library: '图书借阅',
+                    game_console: '游戏机',
+                    water_park: '水上乐园',
+                    internet_cafe: '网吧',
+                    rest_hall: '休息大厅',
+                    chess_room: '棋牌室',
+                    claw_machine: '娃娃机'
+                };
+                
+                return this.data.facilities.map(facility => facilityNames[facility] || facility).join('、');
+            }
+            
+            // 保存评测记录
+            async saveReview() {
+                const envScore = this.calculateEnvScore();
+                const welfareScore = this.calculateWelfareScore();
+                const facilityScore = this.calculateFacilityScore();
+                const valueScore = this.calculateValueScore();
+                const finalScore = Math.round((envScore * 0.4) + (welfareScore * 0.2) + (facilityScore * 0.2) + (valueScore * 0.2));
+                const grade = this.getGradeFromScore(finalScore);
+                
+                const reviewData = {
+                    reviewer: this.data.basic.reviewerName,
+                    shop: this.data.basic.shopName,
+                    city: this.data.basic.city,
+                    district: this.data.basic.district,
+                    price: this.data.basic.price,
+                    envScore,
+                    welfareScore,
+                    facilityScore,
+                    valueScore,
+                    finalScore,
+                    grade: grade.grade,
+                    issues: this.data.issues,
+                    welfare: this.data.welfare,
+                    facilities: this.data.facilities,
+                    otherIssues: this.data.otherIssues,
+                    otherWelfare: this.data.otherWelfare,
+                    otherFacilities: this.data.otherFacilities,
+                    comment: grade.comment
+                };
+                
+                // 使用AJAX保存到服务器
+                const success = await this.saveReviewToServer(reviewData);
+                if (success) {
+                    this.showNotification('评测记录已保存到服务器！');
+                    // 重置表单
+                    this.resetForm();
+                }
+            }
+            
+            // 重置表单
+            resetForm() {
+                this.currentStep = 1;
+                this.data = {
+                    basic: {},
+                    issues: [],
+                    welfare: [],
+                    facilities: [],
+                    otherIssues: [],
+                    otherWelfare: [],
+                    otherFacilities: []
+                };
+                
+                // 重置UI
+                document.getElementById('reviewerName').value = '';
+                document.getElementById('shopName').value = '';
+                document.getElementById('city').value = '';
+                document.getElementById('district').innerHTML = '<option value="">请选择区县</option>';
+                document.querySelectorAll('input[name="price"]').forEach(radio => radio.checked = false);
+                
+                // 重置所有选中的卡片
+                document.querySelectorAll('.checkbox-card.active').forEach(card => {
+                    card.classList.remove('active');
+                    const checkIcon = card.querySelector('.check-icon');
+                    if (checkIcon) checkIcon.style.opacity = '0';
+                });
+                
+                // 隐藏自定义输入框
+                document.getElementById('otherIssueInputContainer').classList.add('hidden');
+                document.getElementById('otherWelfareInputContainer').classList.add('hidden');
+                document.getElementById('otherFacilityInputContainer').classList.add('hidden');
+                document.getElementById('otherIssueInput').value = '';
+                document.getElementById('otherWelfareInput').value = '';
+                document.getElementById('otherFacilityInput').value = '';
+                
+                // 返回第一步
+                document.getElementById('resultStep').classList.add('hidden');
+                document.getElementById('step1').classList.remove('hidden');
+                this.updateProgress();
+            }
+            
+            // 显示自定义通知
+            showNotification(message) {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 ease-in-out opacity-0 translate-y-[-20px]';
+                notification.textContent = message;
+                
+                // 添加到页面
+                document.body.appendChild(notification);
+                
+                // 显示通知
+                setTimeout(() => {
+                    notification.classList.remove('opacity-0', 'translate-y-[-20px]');
+                }, 10);
+                
+                // 1.5秒后隐藏通知
+                setTimeout(() => {
+                    notification.classList.add('opacity-0', 'translate-y-[-20px]');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 1500);
+            }
+            
+            // 更新历史记录数量
+            updateHistoryCount() {
+                document.getElementById('historyCount').textContent = this.history.length + '条';
+            }
+            
+            // 渲染历史记录
+            renderHistory() {
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                if (this.history.length === 0) {
+                    historyList.innerHTML = '<div class="text-center text-gray-500 py-8">暂无评测记录</div>';
+                    return;
+                }
+                
+                this.history.forEach(review => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'p-4 rounded-xl border border-gray-100 bg-white hover:shadow-sm transition-all';
+                    
+                    // 等级样式
+                    let gradeClass = '';
+                    switch (review.grade) {
+                        case 'A+':
+                            gradeClass = 'score-gradient-a-plus';
+                            break;
+                        case 'A':
+                            gradeClass = 'score-gradient-a';
+                            break;
+                        case 'A-':
+                            gradeClass = 'score-gradient-a-minus';
+                            break;
+                        case 'B+':
+                            gradeClass = 'score-gradient-b-plus';
+                            break;
+                        case 'B':
+                            gradeClass = 'score-gradient-b';
+                            break;
+                        case 'B-':
+                            gradeClass = 'score-gradient-b-minus';
+                            break;
+                        default:
+                            gradeClass = 'score-gradient-b';
+                    }
+                    
+                    historyItem.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-bold text-sm">${review.shop}</h4>
+                                <p class="text-xs text-gray-500">${review.reviewer} · ${review.date}</p>
+                            </div>
+                            <div class="${gradeClass} text-white text-xs font-bold px-2 py-1 rounded">${review.grade}</div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>综合评分：${review.finalScore}分</span>
+                            <span>价格区间：${review.price}元</span>
+                        </div>
+                    `;
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // 初始化页面
+            init() {
+                this.updateHistoryCount();
+                this.renderHistory();
+                this.updateProgress();
+                
+                // 监听价格选择和输入变化，控制下一步按钮状态
+                this.initFormValidation();
+            }
+            
+            // 问题评分
+            issueScores = {
+                    locker_smell: -8,
+                    locker_small: -3,
+                    sales_pushy: -10,
+                    water_temp: -7,
+                    water_smell: -12,
+                    rest_area_hot: -5,
+                    crowded: -6,
+                    old_equipment: -9,
+                    clothes_uncomfortable: -4,
+                    bad_service: -15
+                };
+                this.welfareScores = {
+                    fruit: 5,
+                    tea_egg: 3,
+                    drinks: 4,
+                    billiards: 6,
+                    pingpong: 5,
+                    ice_cream: 2,
+                    buffet: 8,
+                    overnight: 10
+                };
+                this.facilityScores = {
+                    cinema: 7,
+                    library: 3,
+                    game_console: 6,
+                    water_park: 9,
+                    internet_cafe: 5,
+                    rest_hall: 4,
+                    chess_room: 4,
+                    claw_machine: 3
+                };
+                
+                // 初始化页面
+                this.updateHistoryCount();
+                this.renderHistory();
+                this.updateProgress();
+                
+                // 初始化城市区县联动
+                this.initCityDistrict();
+                
+                // 监听价格选择和输入变化，控制下一步按钮状态
+                this.initFormValidation();
+            
+            // 获取地理位置
+            getLocation() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            this.getAddressFromCoords(lat, lng);
+                        },
+                        (error) => {
+                            alert('获取定位失败，请手动输入地址');
+                            console.error('定位错误:', error);
+                        }
+                    );
+                } else {
+                    alert('您的浏览器不支持地理定位');
+                }
+            }
+            
+            // 初始化城市区县联动
+            initCityDistrict() {
+                const citySelect = document.getElementById('city');
+                const districtSelect = document.getElementById('district');
+                
+                // 城市对应的区县数据
+                const districts = {
+                    '沈阳': ['和平区', '沈河区', '大东区', '皇姑区', '铁西区', '苏家屯区', '浑南区', '沈北新区', '于洪区', '辽中区', '新民市', '康平县', '法库县'],
+                    '长春': ['南关区', '宽城区', '朝阳区', '二道区', '绿园区', '双阳区', '九台区', '榆树市', '德惠市', '农安县'],
+                    '哈尔滨': ['道里区', '南岗区', '道外区', '平房区', '松北区', '香坊区', '呼兰区', '阿城区', '双城区', '尚志市', '五常市', '依兰县', '方正县', '宾县', '巴彦县', '木兰县', '通河县', '延寿县'],
+                    '郑州': ['中原区', '二七区', '管城回族区', '金水区', '上街区', '惠济区', '中牟县', '巩义市', '荥阳市', '新密市', '新郑市', '登封市'],
+                    '北京': ['东城区', '西城区', '朝阳区', '丰台区', '石景山区', '海淀区', '门头沟区', '房山区', '通州区', '顺义区', '昌平区', '大兴区', '怀柔区', '平谷区', '密云区', '延庆区'],
+                    '上海': ['黄浦区', '徐汇区', '长宁区', '静安区', '普陀区', '虹口区', '杨浦区', '浦东新区', '闵行区', '宝山区', '嘉定区', '金山区', '松江区', '青浦区', '奉贤区', '崇明区'],
+                    '广州': ['越秀区', '海珠区', '荔湾区', '天河区', '白云区', '黄埔区', '番禺区', '花都区', '南沙区', '从化区', '增城区'],
+                    '深圳': ['罗湖区', '福田区', '南山区', '宝安区', '龙岗区', '盐田区', '龙华区', '坪山区', '光明区', '大鹏新区'],
+                    '杭州': ['上城区', '下城区', '江干区', '拱墅区', '西湖区', '滨江区', '萧山区', '余杭区', '富阳区', '临安区', '桐庐县', '淳安县', '建德市'],
+                    '南京': ['玄武区', '秦淮区', '建邺区', '鼓楼区', '浦口区', '栖霞区', '雨花台区', '江宁区', '六合区', '溧水区', '高淳区'],
+                    '武汉': ['江岸区', '江汉区', '硚口区', '汉阳区', '武昌区', '青山区', '洪山区', '东西湖区', '汉南区', '蔡甸区', '江夏区', '黄陂区', '新洲区'],
+                    '成都': ['锦江区', '青羊区', '金牛区', '武侯区', '成华区', '龙泉驿区', '青白江区', '新都区', '温江区', '双流区', '郫都区', '新津区', '都江堰市', '彭州市', '邛崃市', '崇州市', '简阳市', '金堂县', '大邑县', '蒲江县'],
+                    '重庆': ['万州区', '涪陵区', '渝中区', '大渡口区', '江北区', '沙坪坝区', '九龙坡区', '南岸区', '北碚区', '綦江区', '大足区', '渝北区', '巴南区', '黔江区', '长寿区', '江津区', '合川区', '永川区', '南川区', '璧山区', '铜梁区', '潼南区', '荣昌区', '开州区', '梁平区', '武隆区', '城口县', '丰都县', '垫江县', '忠县', '云阳县', '奉节县', '巫山县', '巫溪县', '石柱土家族自治县', '秀山土家族苗族自治县', '酉阳土家族苗族自治县', '彭水苗族土家族自治县']
+                };
+                
+                // 监听城市选择变化
+                citySelect.addEventListener('change', () => {
+                    const selectedCity = citySelect.value;
+                    districtSelect.innerHTML = '<option value="">请选择区县</option>';
+                    
+                    if (selectedCity && districts[selectedCity]) {
+                        districts[selectedCity].forEach(district => {
+                            const option = document.createElement('option');
+                            option.value = district;
+                            option.textContent = district;
+                            districtSelect.appendChild(option);
+                        });
+                    }
+                    
+                    // 更新表单验证和进度
+                    this.initFormValidation();
+                });
+                
+                // 监听区县选择变化
+                districtSelect.addEventListener('change', () => {
+                    this.initFormValidation();
+                });
+            }
+            
+            // 初始化表单验证
+            initFormValidation() {
+                const priceRadios = document.querySelectorAll('input[name="price"]');
+                const reviewerSelect = document.getElementById('reviewerName');
+                const shopInput = document.getElementById('shopName');
+                const citySelect = document.getElementById('city');
+                const districtSelect = document.getElementById('district');
+                const nextBtn = document.getElementById('step1NextBtn');
+                
+                // 检查表单是否可提交
+                const checkFormValid = () => {
+                    const priceSelected = document.querySelector('input[name="price"]:checked');
+                    const reviewerSelected = reviewerSelect.value.trim() !== '';
+                    const shopFilled = shopInput.value.trim() !== '';
+                    const citySelected = citySelect.value.trim() !== '';
+                    const districtSelected = districtSelect.value.trim() !== '';
+                    
+                    // 启用/禁用下一步按钮
+                    if (priceSelected && reviewerSelected && shopFilled && citySelected && districtSelected) {
+                        nextBtn.disabled = false;
+                        nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        nextBtn.classList.add('hover:opacity-90');
+                    } else {
+                        nextBtn.disabled = true;
+                        nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                        nextBtn.classList.remove('hover:opacity-90');
+                    }
+                    
+                    // 更新进度条
+                    this.updateProgress();
+                };
+                
+                // 绑定事件监听
+                priceRadios.forEach(radio => {
+                    radio.addEventListener('change', checkFormValid);
+                });
+                reviewerSelect.addEventListener('change', checkFormValid);
+                shopInput.addEventListener('input', checkFormValid);
+                citySelect.addEventListener('change', checkFormValid);
+                districtSelect.addEventListener('change', checkFormValid);
+                
+                // 初始检查
+                checkFormValid();
+            }
+            
+            // 更新进度条
+            updateProgress() {
+                let progress = 0;
+                
+                // 根据当前步骤和已填内容计算进度
+                switch(this.currentStep) {
+                    case 1:
+                        // 第一阶段进度保持为0%
+                        progress = 0;
+                        break;
+                    case 2:
+                        progress = 33 + (this.data.issues.length / Object.keys(this.issueScores).length) * 34;
+                        break;
+                    case 3:
+                        const totalWelfare = Object.keys(this.welfareScores).length;
+                        const totalFacility = Object.keys(this.facilityScores).length;
+                        const welfareProgress = (this.data.welfare.length / totalWelfare) * 17;
+                        const facilityProgress = (this.data.facilities.length / totalFacility) * 17;
+                        progress = 66 + welfareProgress + facilityProgress;
+                        break;
+                    case 4:
+                        progress = 100;
+                        break;
+                }
+                
+                // 更新UI
+                progress = Math.min(100, Math.max(0, progress));
+                document.getElementById('progressText').textContent = Math.round(progress) + '%';
+                document.getElementById('progressLine').style.width = progress + '%';
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-indicator').forEach(indicator => {
+                    const step = parseInt(indicator.dataset.step);
+                    if (step < this.currentStep) {
+                        indicator.classList.add('completed');
+                        indicator.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                        indicator.style.color = 'white';
+                    } else if (step === this.currentStep) {
+                        indicator.classList.add('active');
+                        indicator.classList.remove('completed');
+                    } else {
+                        indicator.classList.remove('active', 'completed');
+                        indicator.style.background = '';
+                        indicator.style.color = '';
+                    }
+                });
+            }
+            
+            // 切换到下一步
+            nextStep(step) {
+                // 验证当前步骤必填项
+                if (step === 2 && this.currentStep === 1) {
+                    const priceSelected = document.querySelector('input[name="price"]:checked');
+                    const reviewerName = document.getElementById('reviewerName').value.trim();
+                    const shopName = document.getElementById('shopName').value.trim();
+                    const city = document.getElementById('city').value.trim();
+                    const district = document.getElementById('district').value.trim();
+                    
+                    if (!reviewerName || !shopName || !city || !district || !priceSelected) {
+                        alert('请选择评测人、填写店铺名称、选择城市和区县并选择价格区间！');
+                        return;
+                    }
+                    
+                    // 保存基本信息
+                    this.data.basic = {
+                        reviewerName,
+                        shopName,
+                        city,
+                        district,
+                        price: parseInt(priceSelected.value)
+                    };
+                }
+                
+                // 隐藏当前步骤，显示下一步
+                document.getElementById('step' + this.currentStep).classList.add('hidden');
+                this.currentStep = step;
+                document.getElementById('step' + this.currentStep).classList.remove('hidden');
+                
+                // 更新进度
+                this.updateProgress();
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 返回上一步
+            prevStep(step) {
+                document.getElementById('step' + this.currentStep).classList.add('hidden');
+                this.currentStep = step;
+                document.getElementById('step' + this.currentStep).classList.remove('hidden');
+                
+                this.updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 切换环境问题选择
+            toggleIssue(element, issueKey) {
+                element.classList.toggle('active');
+                const checkIcon = element.querySelector('.check-icon');
+                
+                if (element.classList.contains('active')) {
+                    checkIcon.style.opacity = '1';
+                    if (!this.data.issues.includes(issueKey)) {
+                        this.data.issues.push(issueKey);
+                    }
+                } else {
+                    checkIcon.style.opacity = '0';
+                    this.data.issues = this.data.issues.filter(key => key !== issueKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 切换福利选择
+            toggleWelfare(element, welfareKey) {
+                element.classList.toggle('active');
+                
+                if (element.classList.contains('active')) {
+                    if (!this.data.welfare.includes(welfareKey)) {
+                        this.data.welfare.push(welfareKey);
+                    }
+                } else {
+                    this.data.welfare = this.data.welfare.filter(key => key !== welfareKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 切换设施选择
+            toggleFacility(element, facilityKey) {
+                element.classList.toggle('active');
+                
+                if (element.classList.contains('active')) {
+                    if (!this.data.facilities.includes(facilityKey)) {
+                        this.data.facilities.push(facilityKey);
+                    }
+                } else {
+                    this.data.facilities = this.data.facilities.filter(key => key !== facilityKey);
+                }
+                
+                this.updateProgress();
+            }
+            
+            // 计算并显示结果
+            calculateAndShowResult() {
+                // 计算各项得分
+                const envScore = this.calculateEnvScore();
+                const welfareScore = this.calculateWelfareScore();
+                const facilityScore = this.calculateFacilityScore();
+                const valueScore = this.calculateValueScore();
+                
+                // 计算综合评分 - 性价比+环境评分占70%，其他占30%
+                let finalScore = Math.round((envScore * 0.6) + (valueScore * 0.2) + (welfareScore * 0.1) + (facilityScore * 0.1));
+                // 确保综合评分在0-100分范围内
+                finalScore = Math.max(0, Math.min(100, finalScore));
+                const grade = this.getGradeFromScore(finalScore);
+                
+                // 更新结果UI
+                document.getElementById('envScore').textContent = envScore + '分';
+                document.getElementById('envBar').style.width = envScore + '%';
+                
+                document.getElementById('welfareScore').textContent = welfareScore + '分';
+                document.getElementById('welfareBar').style.width = welfareScore + '%';
+                
+                document.getElementById('facilityScore').textContent = facilityScore + '分';
+                document.getElementById('facilityBar').style.width = facilityScore + '%';
+                
+                document.getElementById('valueScore').textContent = valueScore + '分';
+                document.getElementById('valueBar').style.width = valueScore + '%';
+                
+                document.getElementById('finalGrade').textContent = grade.grade;
+                document.getElementById('gradeTitle').textContent = grade.title;
+                document.getElementById('finalComment').textContent = grade.comment;
+                
+                // 生成评测详情
+                this.generateReviewDetails(envScore, welfareScore, facilityScore, valueScore);
+                
+                // 切换到结果步骤
+                document.getElementById('step3').classList.add('hidden');
+                document.getElementById('resultStep').classList.remove('hidden');
+                this.currentStep = 4;
+                this.updateProgress();
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // 计算环境评分
+            calculateEnvScore() {
+                let baseScore = 100;
+                this.data.issues.forEach(issue => {
+                    baseScore += this.issueScores[issue] || 0;
+                });
+                return Math.max(0, Math.min(100, Math.round(baseScore)));
+            }
+            
+            // 计算福利评分
+            calculateWelfareScore() {
+                const totalWelfare = Object.keys(this.welfareScores).length;
+                if (totalWelfare === 0) return 0;
+                
+                let totalScore = 0;
+                this.data.welfare.forEach(welfare => {
+                    totalScore += this.welfareScores[welfare] || 0;
+                });
+                
+                // 计算满分时的总分数
+                let maxScore = 0;
+                for (const key in this.welfareScores) {
+                    maxScore += this.welfareScores[key];
+                }
+                
+                // 按比例计算得分，确保全选为100分，不选为0分
+                const score = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 计算设施评分
+            calculateFacilityScore() {
+                const totalFacility = Object.keys(this.facilityScores).length;
+                if (totalFacility === 0) return 0;
+                
+                let totalScore = 0;
+                this.data.facilities.forEach(facility => {
+                    totalScore += this.facilityScores[facility] || 0;
+                });
+                
+                // 计算满分时的总分数
+                let maxScore = 0;
+                for (const key in this.facilityScores) {
+                    maxScore += this.facilityScores[key];
+                }
+                
+                // 按比例计算得分，确保全选为100分，不选为0分
+                const score = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 计算性价比
+            calculateValueScore() {
+                let price = this.data.basic.price || 50;
+                
+                // 基础分数：价格越低分数越高
+                let baseScore = Math.max(0, 100 - (price * 0.5));
+                
+                // 根据福利和设施数量加分（最多加20分）
+                const welfareBonus = Math.min(10, this.data.welfare.length * 2);
+                const facilityBonus = Math.min(10, this.data.facilities.length * 1.5);
+                
+                // 根据问题数量减分（最多减30分）
+                const issuePenalty = Math.min(30, this.data.issues.length * 3);
+                
+                let score = baseScore + welfareBonus + facilityBonus - issuePenalty;
+                
+                // 确保分数在0-100范围内
+                return Math.max(0, Math.min(100, Math.round(score)));
+            }
+            
+            // 根据分数获取等级
+            getGradeFromScore(score) {
+                if (score >= 95) {
+                    return {
+                        grade: 'A+',
+                        title: '至尊洗浴体验',
+                        comment: '这家洗浴中心各方面表现优异，福利丰富，设施完善，强烈推荐！'
+                    };
+                } else if (score >= 85) {
+                    return {
+                        grade: 'A',
+                        title: '顶级洗浴体验',
+                        comment: '整体体验非常好，环境舒适，福利到位，值得一试！'
+                    };
+                } else if (score >= 80) {
+                    return {
+                        grade: 'A-',
+                        title: '优秀洗浴体验',
+                        comment: '体验感很好，虽然有小瑕疵，但整体超出预期。'
+                    };
+                } else if (score >= 75) {
+                    return {
+                        grade: 'B+',
+                        title: '良好洗浴体验',
+                        comment: '整体不错，环境和设施都比较完善，性价比尚可。'
+                    };
+                } else if (score >= 70) {
+                    return {
+                        grade: 'B',
+                        title: '中等洗浴体验',
+                        comment: '中规中矩的体验，没有特别出彩的地方，但也没有明显短板。'
+                    };
+                } else {
+                    return {
+                        grade: 'B-',
+                        title: '一般洗浴体验',
+                        comment: '体验一般，存在一些小问题，但基本满足洗浴需求。'
+                    };
+                }
+            }
+            
+            // 生成评测详情
+            generateReviewDetails(envScore, welfareScore, facilityScore, valueScore) {
+                const detailsContainer = document.getElementById('reviewDetails');
+                detailsContainer.innerHTML = '';
+                
+                // 基本信息
+                const basicInfo = document.createElement('div');
+                basicInfo.innerHTML = `<strong>评测信息：</strong> ${this.data.basic.reviewerName} 评测了 ${this.data.basic.shopName}（地址：${this.data.basic.city}${this.data.basic.district}，价格区间：${this.data.basic.price}元）`;
+                detailsContainer.appendChild(basicInfo);
+                
+                // 环境问题
+                if (this.data.issues.length > 0) {
+                    const issuesText = this.getIssueText();
+                    const issuesInfo = document.createElement('div');
+                    issuesInfo.innerHTML = `<strong>发现问题：</strong> ${issuesText}（环境评分：${envScore}分）`;
+                    detailsContainer.appendChild(issuesInfo);
+                } else {
+                    const noIssues = document.createElement('div');
+                    noIssues.innerHTML = `<strong>发现问题：</strong> 无（环境评分：${envScore}分）`;
+                    detailsContainer.appendChild(noIssues);
+                }
+                
+                // 福利信息
+                if (this.data.welfare.length > 0) {
+                    const welfareText = this.getWelfareText();
+                    const welfareInfo = document.createElement('div');
+                    welfareInfo.innerHTML = `<strong>免费福利：</strong> ${welfareText}（福利评分：${welfareScore}分）`;
+                    detailsContainer.appendChild(welfareInfo);
+                } else {
+                    const noWelfare = document.createElement('div');
+                    noWelfare.innerHTML = `<strong>免费福利：</strong> 无（福利评分：${welfareScore}分）`;
+                    detailsContainer.appendChild(noWelfare);
+                }
+                
+                // 设施信息
+                if (this.data.facilities.length > 0) {
+                    const facilityText = this.getFacilityText();
+                    const facilityInfo = document.createElement('div');
+                    facilityInfo.innerHTML = `<strong>娱乐设施：</strong> ${facilityText}（设施评分：${facilityScore}分）`;
+                    detailsContainer.appendChild(facilityInfo);
+                } else {
+                    const noFacility = document.createElement('div');
+                    noFacility.innerHTML = `<strong>娱乐设施：</strong> 无（设施评分：${facilityScore}分）`;
+                    detailsContainer.appendChild(noFacility);
+                }
+                
+                // 性价比
+                const valueInfo = document.createElement('div');
+                valueInfo.innerHTML = `<strong>性价比：</strong> ${valueScore}分（价格因素占主要影响）`;
+                detailsContainer.appendChild(valueInfo);
+            }
+            
+            // 获取问题文本
+            getIssueText() {
+                const issueNames = {
+                    locker_smell: '储物柜有异味',
+                    locker_small: '储物柜太小',
+                    sales_pushy: '推销频繁',
+                    water_temp: '水温不稳定',
+                    water_smell: '水中有异味',
+                    rest_area_hot: '休息区温度高',
+                    crowded: '店内拥挤',
+                    old_equipment: '设备陈旧',
+                    clothes_uncomfortable: '浴服不透气',
+                    bad_service: '服务态度差'
+                };
+                
+                return this.data.issues.map(issue => issueNames[issue] || issue).join('、');
+            }
+            
+            // 获取福利文本
+            getWelfareText() {
+                const welfareNames = {
+                    fruit: '水果',
+                    tea_egg: '茶叶蛋',
+                    drinks: '水和饮料',
+                    billiards: '台球桌',
+                    pingpong: '乒乓球桌',
+                    ice_cream: '老冰棍',
+                    buffet: '自助餐',
+                    overnight: '免费过夜'
+                };
+                
+                return this.data.welfare.map(welfare => welfareNames[welfare] || welfare).join('、');
+            }
+            
+            // 获取设施文本
+            getFacilityText() {
+                const facilityNames = {
+                    cinema: '影院设备',
+                    library: '图书借阅',
+                    game_console: '游戏机',
+                    water_park: '水上乐园',
+                    internet_cafe: '网吧',
+                    rest_hall: '休息大厅',
+                    chess_room: '棋牌室',
+                    claw_machine: '娃娃机'
+                };
+                
+                return this.data.facilities.map(facility => facilityNames[facility] || facility).join('、');
+            }
+            
+            // 保存评测记录
+            saveReview() {
+                const envScore = this.calculateEnvScore();
+                const welfareScore = this.calculateWelfareScore();
+                const facilityScore = this.calculateFacilityScore();
+                const valueScore = this.calculateValueScore();
+                const finalScore = Math.round((envScore * 0.4) + (welfareScore * 0.2) + (facilityScore * 0.2) + (valueScore * 0.2));
+                const grade = this.getGradeFromScore(finalScore);
+                
+                const review = {
+                    id: Date.now(),
+                    reviewer: this.data.basic.reviewerName,
+                    shop: this.data.basic.shopName,
+                    price: this.data.basic.price,
+                    envScore,
+                    welfareScore,
+                    facilityScore,
+                    valueScore,
+                    finalScore,
+                    grade: grade.grade,
+                    issues: this.data.issues,
+                    welfare: this.data.welfare,
+                    facilities: this.data.facilities,
+                    date: new Date().toLocaleString()
+                };
+                
+                this.history.unshift(review);
+                localStorage.setItem('bathReviews', JSON.stringify(this.history));
+                
+                this.updateHistoryCount();
+                this.renderHistory();
+                
+                // 显示自定义通知
+                this.showNotification('评测记录已保存！');
+            }
+            
+            // 分享评测
+            shareReview() {
+                const shareText = `${this.data.basic.reviewerName} 评测了 ${this.data.basic.shopName}：综合评分${document.getElementById('finalGrade').textContent}，${document.getElementById('finalComment').textContent}`;
+                
+                // 直接使用传统方法，确保在任何环境下都能工作
+                this.fallbackCopyTextToClipboard(shareText);
+            }
+            
+            // 显示自定义通知
+            showNotification(message) {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 ease-in-out opacity-0 translate-y-[-20px]';
+                notification.textContent = message;
+                
+                // 添加到页面
+                document.body.appendChild(notification);
+                
+                // 显示通知
+                setTimeout(() => {
+                    notification.classList.remove('opacity-0', 'translate-y-[-20px]');
+                }, 10);
+                
+                // 1.5秒后隐藏通知
+                setTimeout(() => {
+                    notification.classList.add('opacity-0', 'translate-y-[-20px]');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 1500);
+            }
+            
+            // 传统的剪贴板复制方法
+            fallbackCopyTextToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                
+                // 确保文本区域不在可视区域内
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        this.showNotification('评测信息已复制到剪贴板！');
+                    } else {
+                        this.showNotification('复制失败，请手动复制');
+                    }
+                } catch (err) {
+                    this.showNotification('复制失败，请手动复制');
+                } finally {
+                    document.body.removeChild(textArea);
+                }
+            }
+            
+            // 更新历史记录数量
+            updateHistoryCount() {
+                document.getElementById('historyCount').textContent = this.history.length + '条';
+            }
+            
+            // 渲染历史记录
+            renderHistory() {
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                if (this.history.length === 0) {
+                    const emptyItem = document.createElement('div');
+                    emptyItem.className = 'text-center py-6 text-gray-500 text-sm';
+                    emptyItem.innerHTML = '<i class="fas fa-history mr-2"></i>暂无评测记录';
+                    historyList.appendChild(emptyItem);
+                    return;
+                }
+                
+                this.history.forEach(review => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'bg-gray-50 rounded-xl p-4';
+                    
+                    historyItem.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="font-bold text-gray-800">${review.shop}</div>
+                            <div class="px-2 py-1 rounded-full text-xs font-bold ${this.getGradeClass(review.grade)}">${review.grade}</div>
+                        </div>
+                        <div class="text-xs text-gray-600 mb-2">
+                            <span>评测人：${review.reviewer}</span> | 
+                            <span>价格：${review.price}元</span> | 
+                            <span>${review.date}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1 text-xs">
+                            <div><i class="fas fa-star text-yellow-500 mr-1"></i>环境：${review.envScore}分</div>
+                            <div><i class="fas fa-gift text-pink-500 mr-1"></i>福利：${review.welfareScore}分</div>
+                            <div><i class="fas fa-gamepad text-blue-500 mr-1"></i>设施：${review.facilityScore}分</div>
+                            <div><i class="fas fa-coins text-green-500 mr-1"></i>性价比：${review.valueScore}分</div>
+                        </div>
+                    `;
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // 获取等级样式类
+            getGradeClass(grade) {
+                switch(grade) {
+                    case 'A+': return 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white';
+                    case 'A': return 'bg-gradient-to-r from-orange-400 to-orange-600 text-white';
+                    case 'A-': return 'bg-gradient-to-r from-orange-500 to-red-500 text-white';
+                    case 'B+': return 'bg-gradient-to-r from-blue-400 to-blue-600 text-white';
+                    case 'B': return 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white';
+                    case 'B-': return 'bg-gradient-to-r from-indigo-400 to-purple-500 text-white';
+                    case 'C+': return 'bg-gradient-to-r from-green-400 to-green-600 text-white';
+                    case 'C': return 'bg-gradient-to-r from-green-500 to-teal-500 text-white';
+                    case 'C-': return 'bg-gradient-to-r from-teal-400 to-cyan-500 text-white';
+                    default: return 'bg-gradient-to-r from-gray-400 to-gray-600 text-white';
+                }
+            }
+        }
+        
+        // 初始化应用
+        const app = new BathReviewApp();
+    </script>
+</body>
+</html>
